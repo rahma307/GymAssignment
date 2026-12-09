@@ -1,0 +1,75 @@
+using GymManagementSystem.Models;
+using GymManagementSystem.Service.Contract;
+using GymManagementSystem.ViewModels.HomeViewModels;
+using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
+
+namespace GymManagementSystem.Controllers
+{
+    public class HomeController : Controller
+    {
+        private readonly ILogger<HomeController> _logger;
+        private readonly IMemberService _memberService;
+        private readonly ITrainerService _trainerService;
+        private readonly IPlanService _planService;
+        private readonly IMembershipService _membershipService;
+        private readonly ISessionService _sessionService;
+
+        public HomeController(
+            ILogger<HomeController> logger,
+            IMemberService memberService,
+            ITrainerService trainerService,
+            IPlanService planService,
+            IMembershipService membershipService,
+            ISessionService sessionService)
+        {
+            _logger = logger;
+            _memberService = memberService;
+            _trainerService = trainerService;
+            _planService = planService;
+            _membershipService = membershipService;
+            _sessionService = sessionService;
+        }
+
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            var members = (await _memberService.GetAllMembersAsync(ct)).ToList();
+            var trainers = (await _trainerService.GetAllTrainersAsync(ct)).ToList();
+            var plans = (await _planService.GetAllPlansAsync(ct)).ToList();
+            var memberships = (await _membershipService.GetAllMembershipsAsync(ct)).ToList();
+            var sessions = (await _sessionService.GetAllSessionsAsync(ct)).ToList();
+
+            var vm = new DashboardViewModel
+            {
+                TotalMembers = members.Count,
+                TotalTrainers = trainers.Count,
+                TotalPlans = plans.Count,
+                ActivePlans = plans.Count(p => p.IsActive),
+                ActiveMemberships = memberships.Count(m => m.Status == "Active"),
+                UpcomingMemberships = memberships.Count(m => m.Status == "Upcoming"),
+                ExpiredMemberships = memberships.Count(m => m.Status == "Expired"),
+                UpcomingSessions = sessions.Count(s => s.Status == "Upcoming"),
+                OngoingSessions = sessions.Count(s => s.Status == "Ongoing"),
+                CompletedSessions = sessions.Count(s => s.Status == "Completed"),
+                NextSessions = sessions
+                    .Where(s => s.EndDate >= DateTime.Now)
+                    .OrderBy(s => s.StartDate)
+                    .Take(4)
+                    .ToList()
+            };
+
+            return View(vm);
+        }
+
+        public IActionResult Privacy()
+        {
+            return View();
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+    }
+}
