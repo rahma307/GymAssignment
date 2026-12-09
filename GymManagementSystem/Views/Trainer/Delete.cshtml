@@ -1,0 +1,33 @@
+@using GymManagementSystem.ViewModels.TrainerViewModels
+@model TrainerDetailsViewModel
+@{
+    ViewData["Title"] = "Delete trainer";
+    var initials = string.Join("", Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+}
+
+<div class="card-r confirm-card">
+    <div class="confirm-icon"><i class="bi bi-trash3"></i></div>
+    <h2>Delete this trainer?</h2>
+    <p>Their trainer profile will be permanently removed. This can't be undone.</p>
+
+    <div class="confirm-summary">
+        <div class="avatar">@initials</div>
+        <div>
+            <div style="font-weight:800">@Model.Name</div>
+            <div style="color:var(--muted);font-size:13.5px">@Model.Specialties · @Model.Phone</div>
+        </div>
+    </div>
+
+    @if (Model.SessionsCount > 0)
+    {
+        <div class="callout danger" style="text-align:left;margin-bottom:22px">
+            <i class="bi bi-exclamation-triangle"></i>
+            <div>This trainer is assigned to <strong>@Model.SessionsCount session(s)</strong>. Reassign or delete those sessions first, or the delete will be refused.</div>
+        </div>
+    }
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="confirm-actions">
+        <a class="btn-r btn-outline-r" asp-action="Details" asp-route-id="@Model.Id">Keep trainer</a>
+        <button type="submit" class="btn-r btn-danger-r"><i class="bi bi-trash3"></i> Delete</button>
+    </form>
+</div>

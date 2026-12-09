@@ -1,0 +1,139 @@
+﻿@using GymManagementSystem.ViewModels.HomeViewModels
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var totalMemberships = Model.ActiveMemberships + Model.UpcomingMemberships + Model.ExpiredMemberships;
+    var activePct = totalMemberships > 0 ? (int)Math.Round(Model.ActiveMemberships * 100.0 / totalMemberships) : 0;
+    var upcomingPct = totalMemberships > 0 ? (int)Math.Round(Model.UpcomingMemberships * 100.0 / totalMemberships) : 0;
+    var expiredPct = totalMemberships > 0 ? Math.Max(0, 100 - activePct - upcomingPct) : 0;
+}
+
+<section class="hero">
+    <div>
+        <h1>Welcome to Route Gym</h1>
+        <p>Manage members, trainers, subscription plans, and training sessions from one place.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn-r light" asp-controller="Member" asp-action="Create"><i class="bi bi-person-plus"></i> Add member</a>
+        <a class="btn-r glass" asp-controller="Membership" asp-action="Create"><i class="bi bi-card-checklist"></i> New membership</a>
+        <a class="btn-r glass" asp-controller="Session" asp-action="Create"><i class="bi bi-calendar-plus"></i> Schedule session</a>
+    </div>
+</section>
+
+<div class="kpi-grid">
+    <div class="card-r kpi">
+        <div class="kpi-icon"><i class="bi bi-people"></i></div>
+        <div>
+            <div class="kpi-value">@Model.TotalMembers</div>
+            <div class="kpi-label">Registered members</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon info"><i class="bi bi-person-badge"></i></div>
+        <div>
+            <div class="kpi-value">@Model.TotalTrainers</div>
+            <div class="kpi-label">Trainers</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon ok"><i class="bi bi-card-checklist"></i></div>
+        <div>
+            <div class="kpi-value">@Model.ActiveMemberships</div>
+            <div class="kpi-label">Active memberships</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon warn"><i class="bi bi-calendar-week"></i></div>
+        <div>
+            <div class="kpi-value">@Model.UpcomingSessions</div>
+            <div class="kpi-label">Upcoming sessions</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon ok"><i class="bi bi-tags"></i></div>
+        <div>
+            <div class="kpi-value">@Model.ActivePlans / @Model.TotalPlans</div>
+            <div class="kpi-label">Active plans</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon mute"><i class="bi bi-broadcast"></i></div>
+        <div>
+            <div class="kpi-value">@Model.OngoingSessions</div>
+            <div class="kpi-label">Ongoing sessions now</div>
+        </div>
+    </div>
+</div>
+
+<div class="split">
+    <div class="card-r card-pad">
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+            <div class="ring" style="--p:@activePct">
+                <div class="ring-inner">
+                    <div>
+                        <strong>@activePct%</strong>
+                        <span>Active</span>
+                    </div>
+                </div>
+            </div>
+            <div style="flex:1;min-width:220px">
+                <h2 style="margin:0 0 6px;font-size:16px;font-weight:800;color:var(--route-navy)">Memberships breakdown</h2>
+                <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">@totalMemberships total subscriptions</p>
+                <div class="stack-bar">
+                    <span style="width:@activePct%;background:var(--ok)"></span>
+                    <span style="width:@upcomingPct%;background:var(--info)"></span>
+                    <span style="width:@expiredPct%;background:var(--mute)"></span>
+                </div>
+                <div class="legend">
+                    <div class="legend-row"><span class="dot" style="background:var(--ok)"></span> Active <b>@Model.ActiveMemberships</b></div>
+                    <div class="legend-row"><span class="dot" style="background:var(--info)"></span> Upcoming <b>@Model.UpcomingMemberships</b></div>
+                    <div class="legend-row"><span class="dot" style="background:var(--mute)"></span> Expired <b>@Model.ExpiredMemberships</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-r card-pad">
+        <h2 style="margin:0 0 14px;font-size:16px;font-weight:800;color:var(--route-navy)">Quick links</h2>
+        <div class="quick">
+            <a asp-controller="Member" asp-action="Index"><i class="bi bi-people"></i> Members</a>
+            <a asp-controller="Trainer" asp-action="Index"><i class="bi bi-person-badge"></i> Trainers</a>
+            <a asp-controller="Plan" asp-action="Index"><i class="bi bi-tags"></i> Plans</a>
+            <a asp-controller="Membership" asp-action="Index"><i class="bi bi-card-checklist"></i> Memberships</a>
+            <a asp-controller="Session" asp-action="Index"><i class="bi bi-calendar-week"></i> Sessions</a>
+            <a asp-controller="Trainer" asp-action="Create"><i class="bi bi-person-plus"></i> Add trainer</a>
+        </div>
+    </div>
+</div>
+
+@if (Model.NextSessions.Any())
+{
+    <div class="card-r" style="margin-top:20px">
+        <div class="card-head">
+            <h2>Next scheduled sessions</h2>
+            <a class="btn-r btn-outline-r btn-sm-r" asp-controller="Session" asp-action="Index">View all</a>
+        </div>
+        <div style="padding:16px 20px" class="session-list">
+            @foreach (var s in Model.NextSessions)
+            {
+                <div class="session-row" style="padding:10px 0;border-bottom:1px solid var(--line-2)">
+                    <div class="date-block">
+                        <div class="d">@s.StartDate.ToString("dd")</div>
+                        <div class="m">@s.StartDate.ToString("MMM")</div>
+                    </div>
+                    <div>
+                        <div class="session-title"><a asp-controller="Session" asp-action="Details" asp-route-id="@s.Id" style="color:inherit">@s.Description</a></div>
+                        <div class="session-meta">
+                            <span><i class="bi bi-person-badge"></i> @s.TrainerName</span>
+                            <span><i class="bi bi-clock"></i> @s.StartDate.ToString("hh:mm tt") – @s.EndDate.ToString("hh:mm tt")</span>
+                            <span><i class="bi bi-people"></i> Capacity @s.Capacity</span>
+                        </div>
+                    </div>
+                    <div class="session-side">
+                        <span class="badge-r @(s.Status == "Ongoing" ? "badge-warn" : "badge-info")">@s.Status</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

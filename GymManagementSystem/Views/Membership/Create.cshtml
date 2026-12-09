@@ -1,0 +1,55 @@
+@using GymManagementSystem.ViewModels.MembershipViewModels
+@model CreateMembershipViewModel
+@{
+    ViewData["Title"] = "New membership";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">New membership</h1>
+        <p class="page-sub">Assign an active plan to a registered member.</p>
+    </div>
+</div>
+
+<div class="callout" style="margin-bottom:20px;max-width:860px">
+    <i class="bi bi-info-circle"></i>
+    <div>Only <strong>active plans</strong> can be sold. The end date is automatically calculated from the selected plan's duration.</div>
+</div>
+
+<form asp-action="Create" method="post" class="card-r form-card">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    <div class="form-section">
+        <h2 class="form-section-title">Subscription details</h2>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="MemberId"></label>
+                <select asp-for="MemberId" asp-items="Model.Members" class="input-r">
+                    <option value="">-- Select member --</option>
+                </select>
+                <span asp-validation-for="MemberId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="PlanId"></label>
+                <select asp-for="PlanId" asp-items="Model.Plans" class="input-r">
+                    <option value="">-- Select active plan --</option>
+                </select>
+                <span asp-validation-for="PlanId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="StartDate"></label>
+                <input asp-for="StartDate" type="date" class="input-r" />
+                <span asp-validation-for="StartDate" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Create membership</button>
+    </div>
+</form>
+
+@section ValidationScripts {
+    <partial name="_ValidationScriptsPartial" />
+}
